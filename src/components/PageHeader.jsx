@@ -1,7 +1,7 @@
 import { Dropdown } from 'react-bootstrap'
 import { BsGridFill, BsGrid3X3GapFill } from 'react-icons/bs'
 
-const generi = ['Commedia', 'Dramma', 'Fantasy', 'Thriller']
+const generi = ['Comedy', 'Drama', 'Fantasy', 'Thriller']
 
 const PageHeader = () => (
   <div className="d-flex justify-content-between align-items-center my-4">

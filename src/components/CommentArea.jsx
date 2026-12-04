@@ -1,21 +1,49 @@
 import { Component } from 'react'
-import { Modal, Form, Button, Alert, ListGroup, Badge, Spinner } from 'react-bootstrap'
-import { COMMENTS_URL, authHeaders } from '../config.js'
+import { Modal, Form, Button, Alert, ListGroup, Badge, Spinner, Row, Col } from 'react-bootstrap'
+import { FaStar } from 'react-icons/fa'
+import { COMMENTS_URL, OMDB_DETTAGLI_URL, authHeaders } from '../config.js'
 
 const statoForm = { comment: '', rate: '1' }
 
+// Dice se OMDb ha davvero quel dato. Quando un'informazione manca, OMDb non la toglie ma scrive "N/A", con questa funzione mostro solo i campi che hanno un valore vero.
+const haValore = (valore) => valore && valore !== 'N/A'
+
 class CommentArea extends Component {
   state = {
+    // recensioni del film: le carica componentDidMount
     commenti: [],
     isLoading: false,
     errore: null,
     inviato: false,
     nuovo: statoForm,
+    // dettagli del film (OMDb): stati separati, così un errore sui dettagli non si confonde con un errore sulle recensioni
+    dettagli: null,
+    isLoadingDettagli: false,
+    erroreDettagli: null,
   }
 
-  // la modale viene montata quando clicchi un film: qui parte la GET
+  // la modale viene montata quando clicchi un film: qui partono insieme la GET dei dettagli e quella delle recensioni
   componentDidMount() {
+    this.caricaDettagli()
     this.caricaCommenti()
+  }
+
+  // Chiede a OMDb i dettagli del film cliccato (trama, durata, generi, cast...).
+  // OMDb non vuole il token, quindi niente authHeaders.
+  caricaDettagli = async () => {
+    this.setState({ isLoadingDettagli: true, erroreDettagli: null })
+    try {
+      const response = await fetch(OMDB_DETTAGLI_URL + this.props.film.imdbID)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const dati = await response.json()
+      // come per la ricerca: OMDb risponde 200 anche quando qualcosa va storto
+      if (dati.Response === 'False') throw new Error(dati.Error)
+      this.setState({ dettagli: dati })
+    } catch (err) {
+      this.setState({ erroreDettagli: err.message })
+    } finally {
+      this.setState({ isLoadingDettagli: false })
+    }
   }
 
   caricaCommenti = async () => {
@@ -91,17 +119,90 @@ class CommentArea extends Component {
     }
   }
 
+  // Parte alta della modale: locandina a sinistra, informazioni a destra. Titolo e locandina arrivano subito dalle props il resto compare quando arriva la risposta di OMDb
+  renderDettagli = () => {
+    const { film } = this.props
+    const { dettagli, isLoadingDettagli, erroreDettagli } = this.state
+
+    return (
+      <Row className="g-3 mb-3">
+        <Col xs={4}>
+          <img src={film.Poster} alt={film.Title} className="dettagli-poster" />
+        </Col>
+
+        <Col xs={8}>
+          <h5 className="mb-1">{film.Title}</h5>
+
+          {isLoadingDettagli && (
+            <Spinner animation="border" size="sm" role="status">
+              <span className="visually-hidden">Caricamento...</span>
+            </Spinner>
+          )}
+
+          {erroreDettagli && (
+            <Alert variant="warning" className="py-2 small">
+              Dettagli non disponibili: {erroreDettagli}
+            </Alert>
+          )}
+
+          {dettagli && (
+            <>
+              {/* anno · durata · classificazione, saltando quelli "N/A" */}
+              <p className="small text-secondary mb-2">
+                {[dettagli.Year, dettagli.Runtime, dettagli.Rated].filter(haValore).join(' · ')}
+              </p>
+
+              {haValore(dettagli.imdbRating) && (
+                <p className="small mb-2">
+                  <FaStar className="text-warning me-1" />
+                  {dettagli.imdbRating}/10 su IMDb
+                </p>
+              )}
+
+              {/* "Action, Adventure, Sci-Fi" → un Badge per ogni genere */}
+              {haValore(dettagli.Genre) && (
+                <div className="d-flex flex-wrap gap-1 mb-2">
+                  {dettagli.Genre.split(', ').map((genere) => (
+                    <Badge key={genere} bg="secondary">{genere}</Badge>
+                  ))}
+                </div>
+              )}
+
+              {haValore(dettagli.Plot) && <p className="small mb-2">{dettagli.Plot}</p>}
+
+              {haValore(dettagli.Director) && (
+                <p className="small text-secondary mb-1">
+                  <strong>Regia:</strong> {dettagli.Director}
+                </p>
+              )}
+
+              {haValore(dettagli.Actors) && (
+                <p className="small text-secondary mb-0">
+                  <strong>Cast:</strong> {dettagli.Actors}
+                </p>
+              )}
+            </>
+          )}
+        </Col>
+      </Row>
+    )
+  }
+
   render() {
     const { commenti, isLoading, errore, inviato, nuovo } = this.state
     const { show, onHide } = this.props
 
     return (
-      <Modal show={show} onHide={onHide} centered contentClassName="modal-nero">
+      <Modal show={show} onHide={onHide} centered size="lg" contentClassName="modal-nero">
         <Modal.Header closeButton>
           <Modal.Title className="fs-6">Recensioni del film</Modal.Title>
         </Modal.Header>
 
         <Modal.Body>
+          {this.renderDettagli()}
+
+          <hr className="border-secondary" />
+
           <Form onSubmit={this.handleSubmit}>
             <Form.Group className="mb-2" controlId="comment">
               <Form.Label className="small">Recensione</Form.Label>

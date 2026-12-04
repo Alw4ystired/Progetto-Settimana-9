@@ -125,20 +125,66 @@ body {
 }
 
 /* ---------- LOCANDINE ---------- */
+
+/* contenitore di locandina + riquadro info */
+.poster-box {
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.poster-box:hover {
+  z-index: 1;
+  transform: scale(1.06);
+}
+
 .poster {
   display: block;
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  cursor: pointer;
-  transition: transform 0.3s, filter 0.3s;
+  transition: filter 0.3s;
 }
 
-.poster:hover {
-  position: relative;
-  z-index: 1;
-  transform: scale(1.06);
+.poster-box:hover .poster {
   filter: brightness(1.15);
+}
+
+/* riquadro in basso con titolo e anno, invisibile finché non passi sopra */
+.poster-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 8px 8px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.poster-box:hover .poster-info {
+  opacity: 1;
+}
+
+.poster-titolo {
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.poster-anno {
+  font-size: 0.75rem;
+  color: #b3b3b3;
+}
+
+/* ---------- DETTAGLI NELLA MODALE ---------- */
+.dettagli-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
 /* ---------- CAROSELLO ---------- */

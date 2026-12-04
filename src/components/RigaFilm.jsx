@@ -110,24 +110,28 @@ class MovieRow extends Component {
         }
     }
 
-    // una riga di locandine: perRiga = quante colonne (2, 3 o 6)
+    // Una riga di locandine: perRiga = quante colonne (2, 3, 4, 5 o 6).
+    // Ogni locandina è dentro un contenitore (poster-box) che contiene anche il riquadro con titolo e anno, compare all'hover
     renderRiga = (lista, perRiga) => (
         <Row xs={perRiga} className="g-2">
             {lista.map((film) => (
                 <Col key={film.imdbID}>
-                    <img
-                        src={film.Poster}
-                        alt={film.Title}
-                        className="poster"
+                    <div
+                        className="poster-box"
                         onClick={() => this.setState({ filmSelezionato: film })}
-                    />
+                    >
+                        <img src={film.Poster} alt={film.Title} className="poster" />
+                        <div className="poster-info">
+                            <span className="poster-titolo">{film.Title}</span>
+                            <span className="poster-anno">{film.Year}</span>
+                        </div>
+                    </div>
                 </Col>
             ))}
         </Row>
     )
 
-    // Se i film non stanno in una slide, carosello con slide da perSlide film;
-    // altrimenti una riga semplice, senza frecce
+    // Se i film non stanno in una slide, carosello con slide da perSlide film, altrimenti una riga semplice, senza frecce
     renderCarosello = (perSlide) => {
         const { films } = this.state
         if (films.length <= perSlide) return this.renderRiga(films, perSlide)
