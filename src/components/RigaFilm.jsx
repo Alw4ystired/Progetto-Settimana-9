@@ -3,8 +3,16 @@ import { Row, Col, Spinner, Alert, Carousel } from 'react-bootstrap'
 import { OMDB_URL } from '../config.js'
 import CommentArea from './CommentArea.jsx'
 
-// quante locandine per riga / per slide
-const FILM_PER_SLIDE = 6
+// Una versione del carosello per ogni dimensione dello schermo.
+// Classi Bootstrap che la mostrano solo a quella dimensione
+// perSlide: quante locandine per slide (e per riga)
+const VERSIONI_CAROSELLO = [
+    { classe: 'd-sm-none', perSlide: 2 }, // xs: telefoni (< 576px)
+    { classe: 'd-none d-sm-block d-md-none', perSlide: 3 }, // sm: telefoni grandi (576-767px)
+    { classe: 'd-none d-md-block d-lg-none', perSlide: 4 }, // md: tablet (768-991px)
+    { classe: 'd-none d-lg-block d-xl-none', perSlide: 5 }, // lg: desktop piccolo (992-1199px)
+    { classe: 'd-none d-xl-block', perSlide: 6 }, // xl: desktop grande (≥ 1200px)
+]
 
 // tiene solo i film della saga: "Saw II" sì, "I Saw the Devil" no
 const faParteDellaSaga = (titolo, saga) => {
@@ -102,9 +110,9 @@ class MovieRow extends Component {
         }
     }
 
-    // una riga di locandine: usata da sola o dentro ogni slide del carosello
-    renderRiga = (lista) => (
-        <Row xs={2} sm={3} md={4} lg={FILM_PER_SLIDE} className="g-2">
+    // una riga di locandine: perRiga = quante colonne (2, 3 o 6)
+    renderRiga = (lista, perRiga) => (
+        <Row xs={perRiga} className="g-2">
             {lista.map((film) => (
                 <Col key={film.imdbID}>
                     <img
@@ -118,8 +126,25 @@ class MovieRow extends Component {
         </Row>
     )
 
+    // Se i film non stanno in una slide, carosello con slide da perSlide film;
+    // altrimenti una riga semplice, senza frecce
+    renderCarosello = (perSlide) => {
+        const { films } = this.state
+        if (films.length <= perSlide) return this.renderRiga(films, perSlide)
+
+        return (
+            <Carousel interval={null} indicators={false} className="carosello-film">
+                {dividiInGruppi(films, perSlide).map((gruppo) => (
+                    <Carousel.Item key={gruppo[0].imdbID}>
+                        {this.renderRiga(gruppo, perSlide)}
+                    </Carousel.Item>
+                ))}
+            </Carousel>
+        )
+    }
+
     render() {
-        const { films, isLoading, errore, filmSelezionato, avviso } = this.state
+        const { isLoading, errore, filmSelezionato, avviso } = this.state
 
         return (
             <section className="mb-4">
@@ -139,18 +164,12 @@ class MovieRow extends Component {
                     <Alert variant="secondary" className="py-2 small">{avviso}</Alert>
                 )}
 
-                {/* Se ci sono più di 6 film il carosello scorre dopo 6 slides, altrimenti è una riga semplice senza carosello */}
-                {films.length > FILM_PER_SLIDE ? (
-                    <Carousel interval={null} indicators={false} className="carosello-film">
-                        {dividiInGruppi(films, FILM_PER_SLIDE).map((gruppo) => (
-                            <Carousel.Item key={gruppo[0].imdbID}>
-                                {this.renderRiga(gruppo)}
-                            </Carousel.Item>
-                        ))}
-                    </Carousel>
-                ) : (
-                    this.renderRiga(films)
-                )}
+                {/* tre versioni del carosello: Bootstrap ne mostra una sola, in base alla larghezza dello schermo */}
+                {VERSIONI_CAROSELLO.map((versione) => (
+                    <div key={versione.classe} className={versione.classe}>
+                        {this.renderCarosello(versione.perSlide)}
+                    </div>
+                ))}
 
                 {filmSelezionato && (
                     <CommentArea
