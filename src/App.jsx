@@ -92,7 +92,7 @@ class App extends Component {
         {ricerca && (
           <MovieRow
             key={ricerca}
-            title={`Risultati per "${ricerca}"`}
+            title={`Results for "${ricerca}"`}
             query={ricerca}
             miaLista={miaLista}
             onToggleLista={this.toggleMiaLista}
