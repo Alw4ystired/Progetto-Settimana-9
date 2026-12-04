@@ -1,12 +1,23 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Container } from 'react-bootstrap'
+import MyNavbar from './components/MyNavbar.jsx'
+import PageHeader from './components/PageHeader.jsx'
+import MoviesRow from './components/MoviesRow.jsx'
+import MyFooter from './components/MyFooter.jsx'
 
-function App() {
-  const [count, setCount] = useState(0)
+// fuori dal componente: non cambia
+const saghe = ['Harry Potter', 'Avengers', 'Star Wars']
 
-  return (
+const App = () => (
+  <>
+    <MyNavbar />
+    <Container fluid className="px-4">
+      <PageHeader />
+      {saghe.map((saga) => (
+        <MoviesRow key={saga} title={saga} />
+      ))}
+    </Container>
+    <MyFooter />
+  </>
+)
 
 export default App
