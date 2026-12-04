@@ -179,12 +179,64 @@ body {
   color: #b3b3b3;
 }
 
+/* ---------- CUORE "MY LIST" SULLE LOCANDINE ---------- */
+
+/* cerchio nero semitrasparente in alto a destra, con il cuore vuoto bianco */
+.cuore-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.cuore-btn:hover {
+  transform: scale(1.15);
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+/* film in "My List": cuore pieno rosso */
+.cuore-btn.attivo {
+  color: #e50914;
+}
+
 /* ---------- DETTAGLI NELLA MODALE ---------- */
 .dettagli-poster {
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
   border-radius: 4px;
+  /* glow finale: resta così finché la modale è aperta */
+  box-shadow:
+    0 0 0 1px rgba(255, 244, 220, 0.35),          /* bordo sottile chiaro */
+    0 14px 32px -6px rgba(255, 236, 190, 0.55),   /* alone sotto: la "luce dal basso" */
+    0 0 22px rgba(255, 244, 220, 0.15),           /* alone leggero tutto intorno */
+    inset 0 -40px 40px -20px rgba(255, 236, 190, 0.25); /* riflesso sulla parte bassa della locandina */
+  animation: glow-entrata 1.2s ease-out;
+}
+
+/* all'apertura della modale il glow parte da zero e cresce fino a quello sopra */
+@keyframes glow-entrata {
+  from {
+    box-shadow:
+      0 0 0 1px rgba(255, 244, 220, 0),
+      0 14px 32px -6px rgba(255, 236, 190, 0),
+      0 0 22px rgba(255, 244, 220, 0),
+      inset 0 -40px 40px -20px rgba(255, 236, 190, 0);
+  }
 }
 
 /* ---------- CAROSELLO ---------- */
@@ -216,6 +268,14 @@ body {
 .carosello-film .carousel-control-prev:hover .carousel-control-prev-icon,
 .carosello-film .carousel-control-next:hover .carousel-control-next-icon {
   filter: invert(1);
+}
+
+.carosello-film {
+  margin: -14px -12px;
+}
+
+.carosello-film .carousel-item {
+  padding: 14px 12px;
 }
 
 /* ---------- MODALE ---------- */

@@ -30,6 +30,12 @@ const dividiInGruppi = (array, dimensione) => {
     return gruppi
 }
 
+// Cuori del bottone "My List" sulle locandine.
+// \uFE0E dice al browser di disegnare ♥ come testo e non come emoji:
+// così prende il colore del CSS (rosso) invece di quello dell'emoji.
+const CUORE_VUOTO = '♡'
+const CUORE_PIENO = '♥\uFE0E'
+
 // Restituisce la parola più lunga di un testo.
 // Esempio: "harry poter" → "harry", "hary potter" → "potter".
 // Serve per il secondo tentativo di ricerca: se il testo completo non trova
@@ -72,8 +78,9 @@ class MovieRow extends Component {
         filmSelezionato: null,
     }
 
+    // se i film arrivano già pronti dalle props (riga "My List") non serve la fetch
     componentDidMount() {
-        this.caricaFilm()
+        if (!this.props.films) this.caricaFilm()
     }
 
     caricaFilm = async () => {
@@ -93,13 +100,13 @@ class MovieRow extends Component {
                 if (parola !== query) {
                     films = await cercaSuOmdb(parola)
                     if (films.length > 0) {
-                        avviso = `Nessun risultato per "${query}". Ti mostro i risultati per "${parola}".`
+                        avviso = `No results for "${query}". Showing results for "${parola}".`
                     }
                 }
             }
 
             if (films.length === 0) {
-                avviso = `Nessun risultato per "${query}": controlla come l'hai scritto.`
+                avviso = `No results for "${query}": check your spelling.`
             }
 
             this.setState({ films, avviso })
@@ -108,6 +115,17 @@ class MovieRow extends Component {
         } finally {
             this.setState({ isLoading: false })
         }
+    }
+
+    // true se il film è già in "My List" (la lista arriva da App come prop)
+    isNellaLista = (film) => this.props.miaLista.some((f) => f.imdbID === film.imdbID)
+
+    // Click sul cuore: aggiunge o toglie il film da "My List".
+    // stopPropagation ferma il click qui: senza, arriverebbe anche al poster-box
+    // che sta sotto e aprirebbe la modale.
+    clickCuore = (e, film) => {
+        e.stopPropagation()
+        this.props.onToggleLista(film)
     }
 
     // Una riga di locandine: perRiga = quante colonne (2, 3, 4, 5 o 6).
@@ -121,6 +139,17 @@ class MovieRow extends Component {
                         onClick={() => this.setState({ filmSelezionato: film })}
                     >
                         <img src={film.Poster} alt={film.Title} className="poster" />
+
+                        {/* cuore in alto a destra: vuoto = non in lista, pieno e rosso = in lista */}
+                        <button
+                            type="button"
+                            className={this.isNellaLista(film) ? 'cuore-btn attivo' : 'cuore-btn'}
+                            onClick={(e) => this.clickCuore(e, film)}
+                            aria-label={this.isNellaLista(film) ? 'Remove from My List' : 'Add to My List'}
+                        >
+                            {this.isNellaLista(film) ? CUORE_PIENO : CUORE_VUOTO}
+                        </button>
+
                         <div className="poster-info">
                             <span className="poster-titolo">{film.Title}</span>
                             <span className="poster-anno">{film.Year}</span>
@@ -131,10 +160,12 @@ class MovieRow extends Component {
         </Row>
     )
 
-    // Se i film non stanno in una slide, carosello con slide da perSlide film, altrimenti una riga semplice, senza frecce
+    // Se i film non stanno in una slide, carosello con slide da perSlide film, altrimenti una riga semplice, senza frecce.
+    // Con la prop griglia (pagina "My List") niente carosello: la Row va a capo da sola su più righe.
     renderCarosello = (perSlide) => {
-        const { films } = this.state
-        if (films.length <= perSlide) return this.renderRiga(films, perSlide)
+        // film dalle props ("My List") oppure dallo state (fetch di OMDb)
+        const films = this.props.films || this.state.films
+        if (this.props.griglia || films.length <= perSlide) return this.renderRiga(films, perSlide)
 
         return (
             <Carousel interval={null} indicators={false} className="carosello-film">
@@ -180,6 +211,8 @@ class MovieRow extends Component {
                         film={filmSelezionato}
                         show
                         onHide={() => this.setState({ filmSelezionato: null })}
+                        miaLista={this.props.miaLista}
+                        onToggleLista={this.props.onToggleLista}
                     />
                 )}
             </section>

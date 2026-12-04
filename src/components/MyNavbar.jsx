@@ -29,8 +29,14 @@ class MyNavbar extends Component {
           <Navbar.Toggle aria-controls="netflix-navbar" />
           <Navbar.Collapse id="netflix-navbar">
             <Nav className="me-auto">
+              {/* acceso il link della pagina attuale; il click lo comunica ad App */}
               {links.map((link) => (
-                <Nav.Link key={link} href="#" active={link === 'TV Shows'}>
+                <Nav.Link
+                  key={link}
+                  href="#"
+                  active={link === this.props.paginaAttiva}
+                  onClick={() => this.props.onCambiaPagina(link)}
+                >
                   {link}
                 </Nav.Link>
               ))}
@@ -40,7 +46,7 @@ class MyNavbar extends Component {
               <div className="search-box">
                 <Form.Control
                   size="sm"
-                  placeholder="Cerca il tuo film o serie TV"
+                  placeholder="Search movies or TV shows"
                   className="search-input"
                   value={this.state.testo}
                   onChange={(e) => this.setState({ testo: e.target.value })}
@@ -51,7 +57,7 @@ class MyNavbar extends Component {
                     type="button"
                     className="search-clear"
                     onClick={this.pulisciRicerca}
-                    aria-label="Cancella ricerca"
+                    aria-label="Clear search"
                   >
                     <FaTimes />
                   </button>
@@ -59,7 +65,7 @@ class MyNavbar extends Component {
               </div>
               {/* ho messo submit al bottone, funziona anche lui per la ricerca */}
               <Button type="submit" size="sm" variant="outline-light" className="rounded-0 ms-2">
-                Cerca
+                Search
               </Button>
             </Form>
 

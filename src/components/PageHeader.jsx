@@ -3,10 +3,11 @@ import { BsGridFill, BsGrid3X3GapFill } from 'react-icons/bs'
 
 const generi = ['Comedy', 'Drama', 'Fantasy', 'Thriller']
 
-const PageHeader = () => (
+// titolo: arriva da App ("Movies" oppure "My List")
+const PageHeader = ({ titolo }) => (
   <div className="d-flex justify-content-between align-items-center my-4">
     <div className="d-flex align-items-center">
-      <h2 className="mb-0 me-4">TV Shows</h2>
+      <h2 className="mb-0 me-4">{titolo}</h2>
       <Dropdown>
         <Dropdown.Toggle variant="dark" size="sm" className="genres-btn">
           Genres
