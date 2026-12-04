@@ -81,3 +81,117 @@ body {
   border-color: #fff;
   background-color: transparent;
 }
+
+/* ---------- SEARCHBAR ---------- */
+.search-input {
+  width: 200px;
+  background-color: #141414;
+  border: 1px solid #808080;
+  border-radius: 0;
+  color: #fff;
+}
+
+.search-input:focus {
+  background-color: #141414;
+  border-color: #fff;
+  color: #fff;
+  box-shadow: none;
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-box .search-input {
+  padding-right: 28px;
+}
+
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #808080;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.search-clear:hover {
+  color: #fff;
+}
+
+/* ---------- LOCANDINE ---------- */
+.poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  cursor: pointer;
+  transition: transform 0.3s, filter 0.3s;
+}
+
+.poster:hover {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.06);
+  filter: brightness(1.15);
+}
+
+/* ---------- CAROSELLO ---------- */
+
+/* zona cliccabile delle frecce */
+.carosello-film .carousel-control-prev,
+.carosello-film .carousel-control-next {
+  width: 4%;
+  opacity: 1;
+  background-color: transparent;
+  transition: background-color 0.3s;
+}
+
+/* la freccia: bianca */
+.carosello-film.carousel .carousel-control-prev-icon,
+.carosello-film.carousel .carousel-control-next-icon {
+  filter: none;
+  transition: filter 0.3s;
+}
+
+/* hover sulla zona: compare la fascia bianca trasparente */
+.carosello-film .carousel-control-prev:hover,
+.carosello-film .carousel-control-next:hover {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* hover sulla zona: la freccia diventa nera */
+.carosello-film .carousel-control-prev:hover .carousel-control-prev-icon,
+.carosello-film .carousel-control-next:hover .carousel-control-next-icon {
+  filter: invert(1);
+}
+
+/* ---------- MODALE ---------- */
+.modal-nero {
+  background-color: #000;
+  color: #fff;
+  border: 1px solid #333;
+}
+
+.modal-nero .modal-header {
+  border-color: #333;
+}
+
+.modal-nero .list-group-item {
+  background-color: #000;
+  color: #fff;
+  border-color: #333;
+}
+
+.modal-nero .form-control,
+.modal-nero .form-select {
+  background-color: #141414;
+  color: #fff;
+  border-color: #444;
+}
