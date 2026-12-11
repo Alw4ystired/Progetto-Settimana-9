@@ -1,6 +1,6 @@
 import { Component } from 'react'
 import { Row, Col, Spinner, Alert, Carousel } from 'react-bootstrap'
-import { OMDB_URL } from '../config.js'
+import { OMDB_URL, OMDB_SERIE_URL } from '../config.js'
 import CommentArea from './CommentArea.jsx'
 
 // Una versione del carosello per ogni dimensione dello schermo.
@@ -57,13 +57,14 @@ const parolaPiuLunga = (testo) => {
 // Toglie già i film senza locandina (Poster: "N/A").
 // È separata da caricaFilm perché viene usata due volte:
 // per la ricerca normale e per il secondo tentativo.
-const cercaSuOmdb = async (testo) => {
-    const response = await fetch(OMDB_URL + encodeURIComponent(testo))
+const cercaSuOmdb = async (testo, url) => {
+    const response = await fetch(url + encodeURIComponent(testo))
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
     const dati = await response.json()
     // OMDb risponde 200 anche quando non trova niente: lo dice dentro il JSON
     if (dati.Response === 'False') {
-        if (dati.Error === 'Movie not found!') return []
+        // "Movie not found!" per i film, "Series not found!" per le serie
+        if (dati.Error.endsWith('not found!')) return []
         throw new Error(dati.Error)
     }
     return dati.Search.filter((film) => film.Poster !== 'N/A')
@@ -84,10 +85,12 @@ class MovieRow extends Component {
     }
 
     caricaFilm = async () => {
-        const { query, soloSaga } = this.props
+        const { query, soloSaga, tipo } = this.props
+        // tipo="series" (pagina TV Shows) cerca serie, altrimenti film
+        const url = tipo === 'series' ? OMDB_SERIE_URL : OMDB_URL
         this.setState({ isLoading: true, errore: null, avviso: null })
         try {
-            let films = await cercaSuOmdb(query)
+            let films = await cercaSuOmdb(query, url)
             let avviso = null
 
             if (soloSaga) {
@@ -98,7 +101,7 @@ class MovieRow extends Component {
                 const parola = parolaPiuLunga(query)
                 // se il testo era una parola sola, riprovare sarebbe la stessa fetch
                 if (parola !== query) {
-                    films = await cercaSuOmdb(parola)
+                    films = await cercaSuOmdb(parola, url)
                     if (films.length > 0) {
                         avviso = `No results for "${query}". Showing results for "${parola}".`
                     }
